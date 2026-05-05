@@ -187,6 +187,42 @@ const getTitle = () => props.mode === 'add' ? 'Add Fund Manager' : 'Edit Fund Ma
           <span v-if="errors.email" class="text-xs text-primary-red">{{ errors.email }}</span>
         </div>
 
+         <!-- Row 3 — Settlement Type + Settlement Time -->
+        <div class="grid grid-cols-2 gap-3">
+
+          <!-- ✅ Change 4: Settlement Type → BaseSelect dropdown -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-medium text-secondary-text">
+              Settlement Type <span class="text-primary-red">*</span>
+            </label>
+            <BaseSelect
+              :modelValue="form.settlement_type"
+              variant="surface"
+              :options="settlementOptions"
+              placeholder="Select type"
+              :allowAll="false"
+              @update:modelValue="form.settlement_type = $event"
+              :class="errors.settlement_type ? 'border-primary-red' : ''"
+            />
+            <span v-if="errors.settlement_type" class="text-xs text-primary-red">{{ errors.settlement_type }}</span>
+          </div>
+
+          <!-- ✅ Change 3: Settlement Time → time picker -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-medium text-secondary-text">
+              Settlement Time <span class="text-primary-red">*</span>
+            </label>
+            <input
+              v-model="form.settlement_time"
+              type="time"
+              class="bg-background border rounded-xl px-3.5 py-2.5 text-sm text-primary-text outline-none transition-colors"
+              :class="errors.settlement_time ? 'border-primary-red' : 'border-primary-border focus:border-accent'"
+            />
+            <span v-if="errors.settlement_time" class="text-xs text-primary-red">{{ errors.settlement_time }}</span>
+          </div>
+
+        </div>
+
         <!-- ✅ Change 2: Row 1 — Broker Share + FM Share -->
         <div class="grid grid-cols-2 gap-3">
           <div class="flex flex-col gap-1.5">
@@ -249,40 +285,6 @@ const getTitle = () => props.mode === 'add' ? 'Add Fund Manager' : 'Edit Fund Ma
           </div>
         </div>
 
-        <!-- Row 3 — Settlement Type + Settlement Time -->
-        <div class="grid grid-cols-2 gap-3">
-
-          <!-- ✅ Change 4: Settlement Type → BaseSelect dropdown -->
-          <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-medium text-secondary-text">
-              Settlement Type <span class="text-primary-red">*</span>
-            </label>
-            <BaseSelect
-              :modelValue="form.settlement_type"
-              :options="settlementOptions"
-              placeholder="Select type"
-              :allowAll="false"
-              @update:modelValue="form.settlement_type = $event"
-              :class="errors.settlement_type ? 'border-primary-red' : ''"
-            />
-            <span v-if="errors.settlement_type" class="text-xs text-primary-red">{{ errors.settlement_type }}</span>
-          </div>
-
-          <!-- ✅ Change 3: Settlement Time → time picker -->
-          <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-medium text-secondary-text">
-              Settlement Time <span class="text-primary-red">*</span>
-            </label>
-            <input
-              v-model="form.settlement_time"
-              type="time"
-              class="bg-background border rounded-xl px-3.5 py-2.5 text-sm text-primary-text outline-none transition-colors"
-              :class="errors.settlement_time ? 'border-primary-red' : 'border-primary-border focus:border-accent'"
-            />
-            <span v-if="errors.settlement_time" class="text-xs text-primary-red">{{ errors.settlement_time }}</span>
-          </div>
-
-        </div>
 
         <!-- ✅ Change 5: Conditional fields from FM Registration form -->
         <!-- Only shown when settlement_type type is set (mirrors FM form pattern) -->

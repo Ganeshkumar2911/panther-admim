@@ -88,8 +88,8 @@ onMounted(() => {
       />
       <button
         @click="handleAddFundManager"
-        class="px-4 py-2 rounded-xl text-sm font-medium bg-accent/10 text-accent
-               hover:bg-accent/20 transition-all cursor-pointer whitespace-nowrap"
+        class="px-4 py-2 rounded-xl text-sm font-medium bg-primary text-background
+               hover:bg-primary-hover transition-all cursor-pointer whitespace-nowrap"
       >
         + Add Fund Manager
       </button>

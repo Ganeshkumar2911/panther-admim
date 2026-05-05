@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { ChevronDown, Check, Search } from 'lucide-vue-next'
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -11,7 +11,6 @@ const props = defineProps({
   options: {
     type: Array,
     default: () => [],
-    // Array<{ label: string, value: string | number }>
   },
   placeholder: {
     type: String,
@@ -29,17 +28,23 @@ const props = defineProps({
     type: String,
     default: 'All',
   },
+
+  // ✅ NEW
+  variant: {
+    type: String,
+    default: 'default', // 'default' | 'surface'
+  },
 })
 
 // ─── Emits ────────────────────────────────────────────────────────────────────
 const emit = defineEmits(['update:modelValue'])
 
 // ─── State ────────────────────────────────────────────────────────────────────
-const isOpen       = ref(false)
-const searchQuery  = ref('')
-const triggerRef   = ref(null)
-const dropdownRef  = ref(null)
-const searchRef    = ref(null)
+const isOpen = ref(false)
+const searchQuery = ref('')
+const triggerRef = ref(null)
+const dropdownRef = ref(null)
+const searchRef = ref(null)
 
 // ─── Computed ─────────────────────────────────────────────────────────────────
 const allOption = computed(() => ({ label: props.allLabel, value: null }))
@@ -62,16 +67,29 @@ const selectedLabel = computed(() => {
 const displayLabel = computed(() => selectedLabel.value ?? props.placeholder)
 
 const isPlaceholder = computed(
-  () => !selectedLabel.value && props.modelValue !== null
-    || (!props.allowAll && props.modelValue === null)
+  () =>
+    (!selectedLabel.value && props.modelValue !== null) ||
+    (!props.allowAll && props.modelValue === null)
 )
+
+// ✅ Background control
+const triggerBgClass = computed(() => {
+  return props.variant === 'surface'
+    ? 'bg-background'
+    : 'bg-card-background'
+})
+
+const dropdownBgClass = computed(() => {
+  return props.variant === 'surface'
+    ? 'bg-background'
+    : 'bg-card-background'
+})
 
 // ─── Methods ──────────────────────────────────────────────────────────────────
 function toggle() {
   isOpen.value = !isOpen.value
   if (isOpen.value) {
     searchQuery.value = ''
-    // Focus the search input after the dropdown animates in
     if (props.searchable) {
       setTimeout(() => searchRef.value?.focus(), 60)
     }
@@ -89,15 +107,19 @@ function select(option) {
 }
 
 function isSelected(option) {
-  if (option.value === null) return props.modelValue === null || props.modelValue === undefined
+  if (option.value === null) {
+    return props.modelValue === null || props.modelValue === undefined
+  }
   return props.modelValue === option.value
 }
 
 // ─── Outside click ────────────────────────────────────────────────────────────
 function handleOutsideClick(event) {
   if (
-    triggerRef.value && !triggerRef.value.contains(event.target) &&
-    dropdownRef.value && !dropdownRef.value.contains(event.target)
+    triggerRef.value &&
+    !triggerRef.value.contains(event.target) &&
+    dropdownRef.value &&
+    !dropdownRef.value.contains(event.target)
   ) {
     close()
   }
@@ -122,27 +144,18 @@ onBeforeUnmount(() => {
 <template>
   <div class="relative w-full">
 
-    <!-- ── Trigger Button ──────────────────────────────────────────────────── -->
+    <!-- Trigger -->
     <button
       ref="triggerRef"
       type="button"
       :aria-expanded="isOpen"
       aria-haspopup="listbox"
       @click="toggle"
-      class="
-        flex items-center justify-between w-full
-        px-4 py-2
-        rounded-lg
-        bg-card-background
-        text-primary-text
-        text-sm font-medium
-        transition-all duration-200 ease-in-out
-        focus:outline-none
-        cursor-pointer
-        select-none
-      "
+      :class="[
+        'flex items-center justify-between w-full px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ease-in-out focus:outline-none cursor-pointer select-none border border-primary-border',
+        triggerBgClass
+      ]"
     >
-      <!-- Label -->
       <span
         :class="[
           'truncate',
@@ -152,7 +165,6 @@ onBeforeUnmount(() => {
         {{ displayLabel }}
       </span>
 
-      <!-- Chevron -->
       <ChevronDown
         :size="16"
         class="ml-2 flex-shrink-0 text-secondary-text transition-transform duration-200"
@@ -160,21 +172,18 @@ onBeforeUnmount(() => {
       />
     </button>
 
-    <!-- ── Dropdown Panel ──────────────────────────────────────────────────── -->
+    <!-- Dropdown -->
     <Transition name="dropdown">
       <div
         v-if="isOpen"
         ref="dropdownRef"
         role="listbox"
-        class="
-          absolute z-50 mt-2 w-full
-          rounded-lg
-          bg-card-background
-          overflow-hidden
-        "
+        :class="[
+          'absolute z-50 mt-2 w-full rounded-lg overflow-hidden border border-primary-border shadow-md',
+          dropdownBgClass
+        ]"
       >
-
-        <!-- Search Input -->
+        <!-- Search -->
         <div
           v-if="searchable"
           class="px-3 py-2 border-b border-primary-border"
@@ -189,24 +198,13 @@ onBeforeUnmount(() => {
               v-model="searchQuery"
               type="text"
               placeholder="Search..."
-              class="
-                w-full pl-8 pr-3 py-1.5
-                text-sm
-                rounded-md
-                bg-background
-                text-primary-text
-                placeholder:text-secondary-text
-                focus:outline-none
-                transition-colors duration-150
-              "
+              class="w-full pl-8 pr-3 py-1.5 text-sm rounded-md bg-background text-primary-text placeholder:text-secondary-text focus:outline-none"
             />
           </div>
         </div>
 
-        <!-- Options List -->
+        <!-- Options -->
         <ul class="max-h-52 overflow-y-auto py-1">
-
-          <!-- Empty state -->
           <li
             v-if="filteredOptions.length === 0"
             class="px-4 py-3 text-sm text-secondary-text text-center italic"
@@ -214,35 +212,24 @@ onBeforeUnmount(() => {
             No options found
           </li>
 
-          <!-- Option Items -->
           <li
             v-for="option in filteredOptions"
             :key="option.value ?? '__all__'"
             role="option"
             :aria-selected="isSelected(option)"
             @click="select(option)"
-            class="
-              flex items-center justify-between
-              px-4 py-2.5
-              text-sm
-              cursor-pointer
-              text-primary-text
-              hover:bg-background
-              transition-colors duration-100
-            "
+            class="flex items-center justify-between px-4 py-2.5 text-sm cursor-pointer text-primary-text hover:bg-background transition-colors duration-100"
           >
-            <span :class="isSelected(option) ? 'text-primary font-medium' : 'text-primary-text'">
+            <span :class="isSelected(option) ? 'text-primary font-medium' : ''">
               {{ option.label }}
             </span>
 
-            <!-- Check icon for selected -->
             <Check
               v-if="isSelected(option)"
               :size="14"
               class="text-primary flex-shrink-0"
             />
           </li>
-
         </ul>
       </div>
     </Transition>
@@ -251,7 +238,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* ── Dropdown transition: opacity + subtle translateY ── */
 .dropdown-enter-active,
 .dropdown-leave-active {
   transition: opacity 0.18s ease, transform 0.18s ease;
@@ -269,12 +255,8 @@ onBeforeUnmount(() => {
   transform: translateY(0);
 }
 
-/* ── Subtle scrollbar inside options list ── */
 ul::-webkit-scrollbar {
   width: 4px;
-}
-ul::-webkit-scrollbar-track {
-  background: transparent;
 }
 ul::-webkit-scrollbar-thumb {
   border-radius: 99px;
