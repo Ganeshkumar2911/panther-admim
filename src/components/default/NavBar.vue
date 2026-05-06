@@ -1,6 +1,6 @@
 <script setup>
 import { useRoute } from 'vue-router'
-import { LayoutDashboard, User, Wallet, Trophy, GitPullRequestArrow, ListTree, RefreshCcw } from 'lucide-vue-next'
+import { LayoutDashboard, User, Wallet, Trophy, GitPullRequestArrow, ListTree, RefreshCcw, Ticket } from 'lucide-vue-next'
 
 defineProps({
   isOpen: {
@@ -48,6 +48,11 @@ const navItems = [
     label: 'IB',
     to: '/ib-tree',
     icon: ListTree,
+  },
+  {
+    label: 'Tickets',
+    to: '/tickets',
+    icon: Ticket,
   }
 ]
 

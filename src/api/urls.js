@@ -14,9 +14,12 @@ const urls = {
   tradingAccounts: {
     list: '/accounts',
     create: '/accounts/create',
+    accountTrades: '/accounts/trades'
   },
-  wallet: {
-    list: '/wallet/history',
+  clientLedger: {
+    list: '/ledger/clients',
+    allClients: '/search/clients',
+    allAccounts: '/search/accounts',
   },
   ibTree: {
     list: '/ib-network',
@@ -31,7 +34,15 @@ const urls = {
     requestList: '/fm/requests',
     acceptRequest: '/fm/requests/approve',
     rejectRequest: '/fm/requests/reject',
-  }
+  },
+  tickets: {
+    list: '/support/tickets',
+    create: '/support/tickets',
+    detail: '/support/tickets',
+    comment: '/support/tickets/comments',
+    attachment: '/support/tickets/attachments',
+  },
+
 
 }
 

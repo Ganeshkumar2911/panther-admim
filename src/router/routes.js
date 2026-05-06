@@ -38,6 +38,17 @@ const routes = [
                 }
             },
             {
+                path: '/account/trade/:id',
+                name: 'client-accounts',
+                component: () => import('@/pages/trading-accounts/trades.vue'),
+                meta: {
+                    requiresAuth: true,
+                    title: 'Account Trades',
+                    description: 'Manage your client accounts and view Trade metrics.',
+                    showBackButton: true,
+                }
+            },
+            {
                 path: '/client-wallet',
                 name: 'client-wallet',
                 component: () => import('@/pages/client-wallet/index.vue'),
@@ -85,6 +96,27 @@ const routes = [
                     requiresAuth: true,
                     title: 'IB Hierarchy',
                     description: 'View and manage IB hierarchy and structure.',
+                }
+            },
+            {
+                path: '/tickets',
+                name: 'tickets',
+                component: () => import('@/pages/tickets/index.vue'),
+                meta: {
+                    requiresAuth: true,
+                    title: 'Support Tickets',
+                    description: 'Raise a ticket to connect with the developer team.',
+                }
+            },
+            {
+                path: '/ticket/:id',
+                name: 'ticket-details',
+                component: () => import('@/pages/tickets/ticketDetails.vue'),
+                meta: {
+                    requiresAuth: true,
+                    title: 'Ticket Details',
+                    description: 'View details of the support ticket.',
+                    showBackButton: true,
                 }
             }
         ]

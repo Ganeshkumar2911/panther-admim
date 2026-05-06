@@ -28,6 +28,10 @@ const props = defineProps({
     type: String,
     default: 'All',
   },
+  isLoading: {
+    type: Boolean,
+    default: false,
+  },
 
   // ✅ NEW
   variant: {
@@ -37,7 +41,7 @@ const props = defineProps({
 })
 
 // ─── Emits ────────────────────────────────────────────────────────────────────
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'search'])
 
 // ─── State ────────────────────────────────────────────────────────────────────
 const isOpen = ref(false)
@@ -50,10 +54,9 @@ const searchRef = ref(null)
 const allOption = computed(() => ({ label: props.allLabel, value: null }))
 
 const filteredOptions = computed(() => {
-  const base = props.allowAll ? [allOption.value, ...props.options] : props.options
-  if (!props.searchable || !searchQuery.value.trim()) return base
-  const q = searchQuery.value.toLowerCase()
-  return base.filter(o => o.label.toLowerCase().includes(q))
+  return props.allowAll
+    ? [allOption.value, ...props.options]
+    : props.options
 })
 
 const selectedLabel = computed(() => {
@@ -199,6 +202,7 @@ onBeforeUnmount(() => {
               type="text"
               placeholder="Search..."
               class="w-full pl-8 pr-3 py-1.5 text-sm rounded-md bg-background text-primary-text placeholder:text-secondary-text focus:outline-none"
+              @input="emit('search', searchQuery)"
             />
           </div>
         </div>
@@ -206,7 +210,14 @@ onBeforeUnmount(() => {
         <!-- Options -->
         <ul class="max-h-52 overflow-y-auto py-1">
           <li
-            v-if="filteredOptions.length === 0"
+            v-if="isLoading"
+            class="px-4 py-3 text-sm text-secondary-text text-center italic"
+          >
+            Loading...
+          </li>
+
+          <li
+            v-else-if="filteredOptions.length === 0"
             class="px-4 py-3 text-sm text-secondary-text text-center italic"
           >
             No options found
